@@ -1,0 +1,5 @@
+-r requirements.txt
+langgraph>=0.2,<2
+langchain-groq>=0.2,<2
+shap>=0.46,<1
+psycopg[binary]>=3.2,<4
