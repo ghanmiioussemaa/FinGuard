@@ -36,3 +36,16 @@ def test_drift():
     shifted=ref.copy()
     shifted["amount"]*=100
     assert drift_report(shifted,ref).set_index("feature").loc["amount","psi"]>.25
+
+def test_postgres(monkeypatch):
+    import os
+    import pytest
+    import psycopg
+    from storage import save_assessment
+    url=os.getenv("TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("Postgres integration requires TEST_DATABASE_URL")
+    monkeypatch.setenv("DATABASE_URL",url)
+    assert save_assessment({"risk_score":0.42})
+    with psycopg.connect(url) as conn:
+        assert conn.execute("SELECT count(*) FROM assessments WHERE payload->>'risk_score' = '0.42'").fetchone()[0]>=1
